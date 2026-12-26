@@ -1,0 +1,13 @@
+C03. Tenant-safe RAG lifecycle
+
+1. Store metadata for every document, including tenant_id, ACL, doc_id, version, active status, chunk_id and content hash.
+
+2. During retrieval, first check the tenant, user permissions, latest version and active status. Only then perform hybrid search so unauthorised or outdated data does not reach the model.
+
+3. When a document is updated, process each version only once and make the latest version active in a single operation. If a document is deleted or marked inactive, its older chunks should also become unavailable. Ignore old updates that arrive late and keep caches separate for each tenant and permission level.
+
+4. Before generating an answer, check the document version and user permissions again. Use only the available document content to answer. If there isn't enough information, the system should say that it cannot find a proper answer.
+
+5. Add citations to the answers so users can check the source. Every citation must come from the retrieved chunks and should support the information in the answer.
+
+6. Test the system using recall@k to check search accuracy. Also test whether one tenant can access another tenant's data or retrieve archived documents. These tests should return zero unauthorised results.

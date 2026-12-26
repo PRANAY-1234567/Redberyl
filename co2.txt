@@ -1,0 +1,13 @@
+C02. Tenant-safe order total endpoint
+
+SQL Query:
+
+SELECT o.id, COALESCE(SUM(ol.qty * ol.unit_cents), 0) AS total_cents
+FROM orders o
+LEFT JOIN order_lines ol ON o.id = ol.order_id
+WHERE o.id = $1 AND o.tenant_id = $2
+GROUP BY o.id;
+
+Here, $1 represents the order ID and $2 represents the tenant ID received from the authenticated user.
+
+If the order exists and belongs to the user, the API returns status 200 OK with the total amount.
